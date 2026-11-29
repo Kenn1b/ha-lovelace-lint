@@ -1,0 +1,13 @@
+# ─────────────────────────────────────────────────────────────
+#  Lägg till i configuration.yaml och starta om Home Assistant.
+#
+#  Byt "min-dashboard" mot din dashboards url_path – det som står
+#  efter adressen i webbläsaren, t.ex. http://ha.local/min-dashboard/hem
+#  Flera dashboards: skriv dem efter varandra med mellanslag.
+#  Standarddashboarden (Översikt) heter "lovelace".
+#
+#  Har du redan ett shell_command:-block lägger du bara till raden
+#  lovelace_lint under det, inte ett nytt block.
+# ─────────────────────────────────────────────────────────────
+shell_command:
+  lovelace_lint: python3 /config/lovelace_lint.py --token-file /config/lint_token.txt min-dashboard

@@ -1,0 +1,34 @@
+# ─────────────────────────────────────────────────────────────
+#  Nattlig lint av kontrollpanelen
+#  Klistra in via: Automationer → Skapa automation → ⋮ → Redigera i YAML
+#
+#  Byt ut notify.mobile_app_din_telefon mot din telefon
+#  (Verktyg → Åtgärder, sök på "notify.mobile_app").
+#  Tyst när allt är i ordning – notis bara när något är fel.
+# ─────────────────────────────────────────────────────────────
+alias: "System: Lint av kontrollpanelen"
+description: >
+  Kör lovelace_lint.py varje natt och skickar en notis bara om något brister:
+  saknade entiteter, trasiga popup- eller vylänkar, saknade button-card-mallar
+  eller kort som läser entiteter utan triggers_update.
+triggers:
+  - trigger: time
+    at: "04:17:00"
+actions:
+  - alias: Kör linten och fånga utskrift och exitkod
+    action: shell_command.lovelace_lint
+    response_variable: lint
+  - alias: Avbryt om allt är i ordning
+    condition: template
+    value_template: "{{ lint.returncode != 0 }}"
+  - action: notify.mobile_app_din_telefon
+    data:
+      title: >
+        {{ 'Kontrollpanelen: lint hittade fel' if lint.returncode == 1
+           else 'Kontrollpanelen: linten kunde inte köras' }}
+      message: "{{ (lint.stdout or lint.stderr or 'Linten misslyckades utan utskrift.')[:900] }}"
+      data:
+        tag: lovelace-lint
+        channel: Lint
+        importance: low
+mode: single
