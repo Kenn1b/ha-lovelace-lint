@@ -188,19 +188,29 @@ def granska(config, finns, url_path, alla_vypaths):
         fynd.append("SAKNAD ENTITET  %s refereras men finns inte" % e)
 
     # 2. Hash-navigering ska ha en popup med samma hash, i samma vy
+    vy_hashar = {}
     for i, vy in enumerate(config.get("views", [])):
         vtext = json.dumps(vy, ensure_ascii=False)
         hashar = set(re.findall(r'"hash":\s*"(#[^"]+)"', vtext))
+        vy_hashar[str(vy.get("path", i))] = hashar
         navs = set(re.findall(r'"navigation_path":\s*"(#[^"]+)"', vtext))
         for h in sorted(navs - hashar):
             fynd.append("TRASIG POPUP    vy '%s' navigerar till %s men har ingen popup med den hashen"
                         % (vy.get("path", i), h))
 
-    # 3. Vy-navigering ska peka på en vy som finns
+    # 3. Vy-navigering ska peka på en vy som finns — och, om länken har
+    #    en #hash (popup i en annan vy), på en popup som finns i den vyn
     for p in sorted(set(re.findall(r'"navigation_path":\s*"(/[^"]+)"', text))):
-        delar = [d for d in p.split("?")[0].split("/") if d]
-        if len(delar) >= 2 and delar[0] == url_path and delar[1] not in alla_vypaths:
+        utan_query = p.split("?")[0]
+        sokvag, _, hash_del = utan_query.partition("#")
+        delar = [d for d in sokvag.split("/") if d]
+        if len(delar) < 2 or delar[0] != url_path:
+            continue
+        if delar[1] not in alla_vypaths:
             fynd.append("TRASIG VY-LÄNK  %s pekar på en vy som inte finns" % p)
+        elif hash_del and "#" + hash_del not in vy_hashar.get(delar[1], set()):
+            fynd.append("TRASIG POPUP    %s pekar på popupen #%s som inte finns i vy '%s'"
+                        % (p, hash_del, delar[1]))
 
     # 4. Mallreferenser ska finnas
     for node in kort(config.get("views", [])):
