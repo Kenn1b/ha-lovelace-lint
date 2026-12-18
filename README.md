@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/Kenn1b/kenn1b/main/assets/logo.svg" width="72" align="right" alt="Kenn1b">
+
 # 🔍 Lovelace-lint för Home Assistant
 
 En nattlig kontroll av dina dashboards som hittar felen **innan du trycker på dem**: en knapp som pekar på en borttagen entitet, en popup-länk som inte går någonstans, eller ett kort som aldrig uppdateras.
